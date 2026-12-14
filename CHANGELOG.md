@@ -2,6 +2,16 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.0.2](https://github.com/sravioli/stargaze.wz/compare/c16dd8ef92ba600b79fed34fa80ac12a942af091..1.0.2) - 2026-12-14
+#### Bug Fixes
+- (**state**) drop non-string items from the starred list - ([0635781](https://github.com/sravioli/stargaze.wz/commit/06357813e1e7b754d1c3cdb409378f1e9d8c5db6)) - sravioli
+- reload the state file before each job - ([68894c0](https://github.com/sravioli/stargaze.wz/commit/68894c05a5e9b4242bcd327086ed096735cdd9c6)) - sravioli
+#### Continuous Integration
+- pin release actions to commit SHAs - ([9c75639](https://github.com/sravioli/stargaze.wz/commit/9c75639b842f5a5592843a04126174994fba6c99)) - sravioli
+- install selene from its release binary - ([c16dd8e](https://github.com/sravioli/stargaze.wz/commit/c16dd8ef92ba600b79fed34fa80ac12a942af091)) - sravioli
+
+- - -
+
 ## [1.0.1](https://github.com/sravioli/stargaze.wz/compare/e3daca4aef11eb9261e0bfc0b45ad0b4331a427d..1.0.1) - 2026-11-22
 #### Bug Fixes
 - (**state**) keep the old file when the rename fails, remember own stars - ([bc5e5e8](https://github.com/sravioli/stargaze.wz/commit/bc5e5e82bcd1b0f0aaf4c713232a861b91645082)) - sravioli
