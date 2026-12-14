@@ -9,8 +9,8 @@
 Star the [WezTerm](https://wezterm.org/) plugins you use. Inspired by
 [thanks.nvim](https://github.com/jsongerber/thanks.nvim).
 
-Stargaze stars every GitHub plugin WezTerm has installed, once, with the
-[GitHub CLI](https://cli.github.com/). It can unstar what you later uninstall.
+Stargaze uses the [GitHub CLI](https://cli.github.com/) to star each GitHub
+plugin installed in WezTerm one time. It can unstar what you later uninstall.
 
 [Quick start](#quick-start) · [Configuration](#configuration) · [API reference](#api-reference) · [Troubleshooting](#troubleshooting) · [Contributing](#contributing) · [License](#license)
 
@@ -22,8 +22,8 @@ You need WezTerm [`20230320-124340-559cb7b0`](https://wezterm.org/config/lua/wez
 or newer and the [`gh`](https://cli.github.com/) CLI, logged in with
 `gh auth login`. Stargaze loads
 [warp.wz](https://github.com/sravioli/warp.wz) and
-[warden.wz](https://github.com/sravioli/warden.wz) itself, and uses
-[log.wz](https://github.com/sravioli/log.wz) when it is installed.
+[warden.wz](https://github.com/sravioli/warden.wz) itself. It logs through
+warp's logger.
 
 ### Install and run
 
@@ -39,9 +39,9 @@ stargaze.setup {}
 Five seconds after the first window appears, Stargaze stars each installed
 GitHub plugin it has not starred yet. It runs once per WezTerm process.
 
-Only `https://github.com/owner/repo` plugins count. `file://`, SSH and other
-hosts are skipped. A repository you already starred is left alone and never
-unstarred by Stargaze.
+Only `https://github.com/owner/repo` plugins count. Stargaze skips `file://`,
+SSH and other hosts. It does not touch a repository that you already starred,
+and it never unstars that repository.
 
 ## Configuration
 
@@ -64,18 +64,18 @@ stargaze.setup {
 | `unstar_on_uninstall` | `false`  | Unstar repositories Stargaze starred once they are no longer installed. |
 | `dry_run`             | `false`  | Only log what would be starred or unstarred.                            |
 | `delay_seconds`       | `5`      | Wait after the first window event before running.                       |
-| `state_file`          | data dir | Where starred repositories are remembered.                              |
+| `state_file`          | data dir | File where Stargaze keeps its state.                                    |
 | `validate`            | `true`   | Set `false` to skip validation and never load warden.                   |
 
-Invalid options are logged and leave Stargaze off. Unknown options warn.
+Stargaze logs invalid options and stays off. Unknown options warn.
 
 ### State
 
-Stargaze remembers what it starred, and which plugins you had starred
-yourself (so GitHub is not asked about them again), in
-`wezterm/stargaze.wz/state.json` under
-`$XDG_DATA_HOME` (default `~/.local/share`), or `%LOCALAPPDATA%` on Windows,
-next to where WezTerm keeps its plugins, never in the config directory.
+Stargaze records what it starred and which plugins you starred yourself, so
+it does not ask GitHub about them again. The file is
+`wezterm/stargaze.wz/state.json` under `$XDG_DATA_HOME` (default
+`~/.local/share`), or under `%LOCALAPPDATA%` on Windows. This is next to where
+WezTerm keeps its plugins, never in the config directory.
 Delete the file to forget everything. The next run re-checks each plugin and
 still skips ones you starred yourself.
 
@@ -94,22 +94,22 @@ annotations in `plugin/`, so it matches the code. Its sections are
 
 ### Nothing is starred
 
-Run `gh auth status`. Without a login Stargaze logs one warning and stops.
+Run `gh auth status`. Without a login, Stargaze logs one warning and stops.
 Set `dry_run = true` and open the debug overlay (`Ctrl+Shift+L`) to see what
 it would do.
 
 ### Dry run prints nothing
 
-A dry run logs at `INFO` level. If log.wz is installed, its threshold must be
-`INFO` or lower when Stargaze's `setup` runs, because the logger keeps the
-threshold it saw at that moment. Another plugin that calls `log.setup` later
-can raise it again. The pass runs once per WezTerm process, so restart
+A dry run logs at `INFO` level. warp's log threshold must be `INFO` or lower
+when the pass runs. Set it with `log.setup { threshold = "INFO" }`. Another
+plugin that calls `log.setup` later can raise it again. The pass runs once per
+WezTerm process, so restart
 WezTerm instead of reloading the config to see it again.
 
 ### A plugin is missing from the list
 
-Only plugins WezTerm has already fetched are listed by
-`wezterm.plugin.list()`, and only GitHub HTTPS URLs are kept.
+`wezterm.plugin.list()` lists only the plugins that WezTerm already fetched.
+Stargaze keeps only GitHub HTTPS URLs.
 
 ## Contributing
 
