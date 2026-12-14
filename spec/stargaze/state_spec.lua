@@ -21,6 +21,18 @@ describe("stargaze.state", function()
     assert.same({ "a/b", "c/d" }, state.load(path))
   end)
 
+  it("drops non-string items from both lists", function()
+    assert.is_true(state.save(path, { "a/b" }))
+    local decode = wezterm.serde.json_decode
+    wezterm.serde.json_decode = function()
+      return { starred = { "a/b", 1, {} }, theirs = { false, "c/d" } }
+    end
+    local starred, theirs = state.load(path)
+    wezterm.serde.json_decode = decode
+    assert.same({ "a/b" }, starred)
+    assert.same({ "c/d" }, theirs)
+  end)
+
   it("treats a missing or corrupt file as empty", function()
     assert.same({}, state.load(path .. ".missing"))
     local fh = io.open(path, "w")

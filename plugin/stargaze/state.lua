@@ -45,7 +45,7 @@ function M.load(path)
   if not ok or type(data) ~= "table" or type(data.starred) ~= "table" then
     return {}, {}
   end
-  return data.starred, strings(data.theirs)
+  return strings(data.starred), strings(data.theirs)
 end
 
 ---@param path string
