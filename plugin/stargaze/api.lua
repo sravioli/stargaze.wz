@@ -39,28 +39,40 @@ local function without(list, handle)
   return out
 end
 
+---@param list string[]
+---@param handle string lowercase
+---@return boolean
+local function has(list, handle)
+  for _, item in ipairs(list) do
+    if item:lower() == handle then
+      return true
+    end
+  end
+  return false
+end
+
 ---Run `jobs` one per timer tick. A job returns the new starred list and/or
 ---the new list of the user's own stars when it changed one, else nil.
+---Each job sees the state file as it is now: another WezTerm process may
+---have written it since the pass started.
 ---@param jobs (fun(starred: string[], theirs: string[]): string[]|nil, string[]|nil)[]
----@param starred string[]
----@param theirs string[]
 ---@param path string
 ---@param i integer
-local function drain(jobs, starred, theirs, path, i)
+local function drain(jobs, path, i)
   local job = jobs[i]
   if not job then
     return
   end
+  local starred, theirs = state.load(path)
   local new_starred, new_theirs = job(starred, theirs)
   if new_starred or new_theirs then
-    starred, theirs = new_starred or starred, new_theirs or theirs
-    local saved, err = state.save(path, starred, theirs)
+    local saved, err = state.save(path, new_starred or starred, new_theirs or theirs)
     if not saved then
       logger.warn(("unable to write %s: %s"):format(path, tostring(err)))
     end
   end
   wezterm.time.call_after(STEP_SECONDS, function()
-    drain(jobs, starred, theirs, path, i + 1)
+    drain(jobs, path, i + 1)
   end)
 end
 
@@ -90,6 +102,9 @@ function M.run(cfg)
       if cfg.dry_run then
         logger.info(("dry run: would star %s"):format(handle))
         return
+      end
+      if has(list, handle) or has(own, handle) then
+        return -- recorded by another process meanwhile
       end
       local already, err = github.is_starred(handle)
       if already == nil then
@@ -123,6 +138,9 @@ function M.run(cfg)
         logger.info(("dry run: would unstar %s"):format(handle))
         return
       end
+      if not has(list, handle) then
+        return -- unstarred by another process meanwhile
+      end
       local ok, err = github.unstar(handle)
       if not ok then
         logger.warn(("cannot unstar %s: %s"):format(handle, tostring(err)))
@@ -139,7 +157,7 @@ function M.run(cfg)
     end
     return
   end
-  drain(jobs, starred, theirs, path, 1)
+  drain(jobs, path, 1)
 end
 
 ---Resolve `opts` and star installed plugins after the first window event.

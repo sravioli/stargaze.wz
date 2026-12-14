@@ -91,6 +91,23 @@ describe("stargaze.api", function()
     assert.is_nil(table.concat(calls, "\n"):find("user/starred/a/one.wz", 1, true))
   end)
 
+  it("keeps what another process recorded after this pass started", function()
+    gh { ["a/one.wz"] = true }
+    local respond = wezterm._respond
+    wezterm._respond = function(args)
+      if table.concat(args, " ") == "gh auth status" then
+        -- Another WezTerm process stars the repo before this pass's first job.
+        require("stargaze.state").save(path, { "a/one.wz" }, {})
+      end
+      return respond(args)
+    end
+    run()
+    local starred, theirs = require("stargaze.state").load(path)
+    assert.same({ "a/one.wz" }, starred)
+    assert.same({}, theirs)
+    assert.is_nil(table.concat(calls, "\n"):find("user/starred/a/one.wz", 1, true))
+  end)
+
   it("dry run logs and changes nothing", function()
     gh {}
     run { dry_run = true }
